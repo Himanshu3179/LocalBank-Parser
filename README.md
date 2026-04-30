@@ -6,6 +6,11 @@ LocalBank Parser allows you to upload your bank statement PDFs and instantly get
 
 **The main agenda:** Your financial data is highly sensitive. This tool is built to process your documents **entirely in memory**. Your PDFs are never saved to a disk, keeping your personal data completely secure while still leveraging the power of modern LLMs for analysis.
 
+<img width="2742" height="1528" alt="image" src="https://github.com/user-attachments/assets/e2e41210-2620-4c4d-9d61-3335a1a5972b" />
+
+<img width="1970" height="1778" alt="image" src="https://github.com/user-attachments/assets/970acb25-c5f3-4600-9c36-724150d3546e" />
+
+
 ---
 
 ## ✨ Features
