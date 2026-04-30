@@ -1,5 +1,8 @@
 fastapi
 uvicorn
-pdfplumber
-pandas
 python-multipart
+pypdf
+pandas
+openai
+python-dotenv
+markitdown

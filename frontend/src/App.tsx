@@ -9,8 +9,6 @@ import {
   Cell,
 } from "recharts";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
 interface Transaction {
   date: string;
   description: string;
@@ -51,15 +49,11 @@ interface AiInsightsResult {
 
 type Page = "analyzer" | "remove-password";
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
 const CHART_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4", "#f97316", "#84cc16", "#ec4899", "#14b8a6"];
 
 function fmt(n: number) {
-  return new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(n);
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 }
-
-// ─── App ──────────────────────────────────────────────────────────────────────
 
 export default function App() {
   const [page, setPage] = useState<Page>("analyzer");
@@ -78,8 +72,6 @@ export default function App() {
     </div>
   );
 }
-
-// ─── Sidebar ──────────────────────────────────────────────────────────────────
 
 function Sidebar({ active, onNavigate }: { active: Page; onNavigate: (p: Page) => void }) {
   const items: { id: Page; label: string; icon: React.ReactNode }[] = [
@@ -120,11 +112,10 @@ function Sidebar({ active, onNavigate }: { active: Page; onNavigate: (p: Page) =
           <button
             key={item.id}
             onClick={() => onNavigate(item.id)}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left transition-colors ${
-              active === item.id
-                ? "bg-blue-50 text-blue-700 font-medium"
-                : "text-gray-600 hover:bg-gray-100"
-            }`}
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left transition-colors ${active === item.id
+              ? "bg-blue-50 text-blue-700 font-medium"
+              : "text-gray-600 hover:bg-gray-100"
+              }`}
           >
             {item.icon}
             {item.label}
@@ -135,8 +126,6 @@ function Sidebar({ active, onNavigate }: { active: Page; onNavigate: (p: Page) =
   );
 }
 
-// ─── Analyzer Page ────────────────────────────────────────────────────────────
-
 function AnalyzerPage() {
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -144,14 +133,12 @@ function AnalyzerPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
-  // password flow
   const [needsPassword, setNeedsPassword] = useState(false);
   const [wrongPassword, setWrongPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [downloadLoading, setDownloadLoading] = useState(false);
 
-  // ai insights
   const [aiData, setAiData] = useState<AiInsightsResult | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -171,7 +158,6 @@ function AnalyzerPage() {
         setAiError(json.message ?? "AI analysis unavailable.");
       } else {
         setAiData(json);
-        // Apply AI smart categories back to transactions
         if (json.smart_categories && Object.keys(json.smart_categories).length > 0) {
           const sc = json.smart_categories;
           const updatedTxns = analysisResult.transactions.map((t) =>
@@ -227,7 +213,7 @@ function AnalyzerPage() {
         setWrongPassword(false);
         setPendingFile(null);
         setPassword("");
-        fetchAiInsights(json); // fire-and-forget — doesn't block the dashboard
+        fetchAiInsights(json);
       }
     } catch {
       setError("Could not connect to backend. Make sure it is running on :8000.");
@@ -301,7 +287,6 @@ function AnalyzerPage() {
         <p className="text-sm text-gray-400 mt-0.5">Upload a bank statement PDF to see a breakdown of your transactions.</p>
       </div>
 
-      {/* Upload / Password zone */}
       {!data && (
         <>
           {needsPassword ? (
@@ -321,9 +306,8 @@ function AnalyzerPage() {
               onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
-              className={`border-2 border-dashed rounded-xl p-10 text-center transition-colors ${
-                dragging ? "border-blue-500 bg-blue-50" : "border-gray-300 bg-white hover:border-blue-400"
-              }`}
+              className={`border-2 border-dashed rounded-xl p-10 text-center transition-colors ${dragging ? "border-blue-500 bg-blue-50" : "border-gray-300 bg-white hover:border-blue-400"
+                }`}
             >
               {loading ? (
                 <div className="flex flex-col items-center gap-3">
@@ -354,7 +338,6 @@ function AnalyzerPage() {
 
       {data && (
         <>
-          {/* Reset button */}
           <div className="flex justify-end">
             <button
               onClick={() => { setData(null); setAiData(null); setAiError(null); setError(null); setSearch(""); }}
@@ -364,25 +347,22 @@ function AnalyzerPage() {
             </button>
           </div>
 
-          {/* Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <SummaryCard label="Total Income" value={fmt(data.total_income)} color="green" />
             <SummaryCard label="Total Spend" value={fmt(data.total_spend)} color="red" />
             <SummaryCard label="Net Balance" value={fmt(data.net_balance)} color={data.net_balance >= 0 ? "blue" : "red"} />
           </div>
 
-          {/* AI Insights */}
           <AiInsightsSection loading={aiLoading} data={aiData} error={aiError} />
 
-          {/* Chart */}
           {chartData.length > 0 && (
             <div className="bg-white rounded-xl border border-gray-200 p-6">
               <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">Spending by Category</h2>
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={chartData} margin={{ top: 0, right: 0, left: 10, bottom: 0 }}>
                   <XAxis dataKey="name" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v}`} />
-                  <Tooltip formatter={(v: number) => fmt(v)} />
+                  <YAxis tick={{ fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={(v) => fmt(v)} />
+                  <Tooltip formatter={(value) => (value == null ? "" : fmt(Number(value)))} />
                   <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                     {chartData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
                   </Bar>
@@ -391,7 +371,6 @@ function AnalyzerPage() {
             </div>
           )}
 
-          {/* Transaction Table */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-4">
               <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide flex-1">
@@ -444,8 +423,6 @@ function AnalyzerPage() {
   );
 }
 
-// ─── Remove Password Page ─────────────────────────────────────────────────────
-
 function RemovePasswordPage() {
   const [dragging, setDragging] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -486,7 +463,6 @@ function RemovePasswordPage() {
       const res = await fetch("http://localhost:8000/api/remove-password", { method: "POST", body: form });
 
       if (res.ok) {
-        // Trigger browser download
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -539,14 +515,12 @@ function RemovePasswordPage() {
         </div>
       ) : (
         <>
-          {/* Drop zone */}
           <div
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
-            className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors ${
-              dragging ? "border-blue-500 bg-blue-50" : file ? "border-emerald-400 bg-emerald-50" : "border-gray-300 bg-white hover:border-blue-400"
-            }`}
+            className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors ${dragging ? "border-blue-500 bg-blue-50" : file ? "border-emerald-400 bg-emerald-50" : "border-gray-300 bg-white hover:border-blue-400"
+              }`}
           >
             {file ? (
               <div className="flex items-center justify-center gap-3">
@@ -573,7 +547,6 @@ function RemovePasswordPage() {
             )}
           </div>
 
-          {/* Password input */}
           {file && (
             <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
               <label className="block text-sm font-medium text-gray-700">
@@ -619,19 +592,17 @@ function RemovePasswordPage() {
   );
 }
 
-// ─── AI Insights Section ─────────────────────────────────────────────────────
-
 const HEALTH_CONFIG: Record<string, { color: string; ring: string; bg: string; text: string }> = {
   Excellent: { color: "text-emerald-600", ring: "border-emerald-500", bg: "bg-emerald-50", text: "text-emerald-700" },
-  Good:      { color: "text-blue-600",    ring: "border-blue-500",    bg: "bg-blue-50",    text: "text-blue-700"    },
-  Fair:      { color: "text-amber-600",   ring: "border-amber-500",   bg: "bg-amber-50",   text: "text-amber-700"   },
-  Poor:      { color: "text-red-600",     ring: "border-red-500",     bg: "bg-red-50",     text: "text-red-700"     },
+  Good: { color: "text-blue-600", ring: "border-blue-500", bg: "bg-blue-50", text: "text-blue-700" },
+  Fair: { color: "text-amber-600", ring: "border-amber-500", bg: "bg-amber-50", text: "text-amber-700" },
+  Poor: { color: "text-red-600", ring: "border-red-500", bg: "bg-red-50", text: "text-red-700" },
 };
 
 const INSIGHT_CONFIG = {
   positive: { border: "border-l-emerald-400", bg: "bg-emerald-50", icon: "text-emerald-500", label: "bg-emerald-100 text-emerald-700" },
-  warning:  { border: "border-l-amber-400",   bg: "bg-amber-50",   icon: "text-amber-500",   label: "bg-amber-100 text-amber-700"     },
-  info:     { border: "border-l-blue-400",    bg: "bg-blue-50",    icon: "text-blue-500",    label: "bg-blue-100 text-blue-700"       },
+  warning: { border: "border-l-amber-400", bg: "bg-amber-50", icon: "text-amber-500", label: "bg-amber-100 text-amber-700" },
+  info: { border: "border-l-blue-400", bg: "bg-blue-50", icon: "text-blue-500", label: "bg-blue-100 text-blue-700" },
 };
 
 function InsightIcon({ type }: { type: AiInsight["type"] }) {
@@ -691,7 +662,6 @@ function AiInsightsSection({ loading, data, error }: {
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-      {/* Header */}
       <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
         <div className="flex items-center gap-2 flex-1">
           <svg className="w-4 h-4 text-violet-500" fill="currentColor" viewBox="0 0 20 20">
@@ -699,7 +669,6 @@ function AiInsightsSection({ loading, data, error }: {
           </svg>
           <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">AI Insights</span>
         </div>
-        {/* Health score badge */}
         <div className={`flex items-center gap-2 px-3 py-1 rounded-full border ${hc.ring} ${hc.bg}`}>
           <span className={`text-lg font-bold ${hc.color}`}>{data.health_score}</span>
           <span className={`text-xs font-semibold ${hc.text}`}>{data.health_label}</span>
@@ -710,10 +679,8 @@ function AiInsightsSection({ loading, data, error }: {
       </div>
 
       <div className="px-6 py-5 space-y-5">
-        {/* Summary */}
         <p className="text-sm text-gray-600 leading-relaxed">{data.summary}</p>
 
-        {/* Top spending note */}
         {data.top_spending_note && (
           <div className="flex items-start gap-2 bg-gray-50 rounded-lg px-4 py-3">
             <svg className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -723,7 +690,6 @@ function AiInsightsSection({ loading, data, error }: {
           </div>
         )}
 
-        {/* Insights grid */}
         {data.insights?.length > 0 && (
           <div>
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Key Observations</p>
@@ -744,7 +710,6 @@ function AiInsightsSection({ loading, data, error }: {
           </div>
         )}
 
-        {/* Recommendations */}
         {data.recommendations?.length > 0 && (
           <div>
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Recommendations</p>
@@ -762,8 +727,6 @@ function AiInsightsSection({ loading, data, error }: {
     </div>
   );
 }
-
-// ─── Password Prompt ──────────────────────────────────────────────────────────
 
 function PasswordPrompt({
   fileName,
@@ -789,7 +752,6 @@ function PasswordPrompt({
   const busy = analyzeLoading || downloadLoading;
   return (
     <div className="bg-white border border-amber-200 rounded-xl overflow-hidden">
-      {/* Top banner */}
       <div className="bg-amber-50 border-b border-amber-200 px-6 py-4 flex items-center gap-3">
         <div className="w-9 h-9 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
           <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -802,7 +764,6 @@ function PasswordPrompt({
         </div>
       </div>
 
-      {/* Body */}
       <div className="px-6 py-5 space-y-4">
         <p className="text-sm text-gray-600">
           This file is locked. Enter the password to analyse it directly, or download an unlocked copy to your device.
@@ -815,11 +776,10 @@ function PasswordPrompt({
             value={password}
             onChange={(e) => onPasswordChange(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !busy && password && onAnalyze()}
-            className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 transition-colors ${
-              wrongPassword
-                ? "border-red-400 focus:ring-red-300 bg-red-50"
-                : "border-gray-200 focus:ring-blue-500"
-            }`}
+            className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 transition-colors ${wrongPassword
+              ? "border-red-400 focus:ring-red-300 bg-red-50"
+              : "border-gray-200 focus:ring-blue-500"
+              }`}
             autoFocus
           />
           {wrongPassword && (
@@ -832,7 +792,6 @@ function PasswordPrompt({
           )}
         </div>
 
-        {/* Action buttons */}
         <div className="flex gap-2 pt-1">
           <button
             onClick={onAnalyze}
@@ -861,7 +820,6 @@ function PasswordPrompt({
         </div>
       </div>
 
-      {/* Footer */}
       <div className="px-6 pb-4">
         <button onClick={onCancel} className="text-xs text-gray-400 hover:text-gray-600 underline">
           ← Upload a different file
@@ -870,8 +828,6 @@ function PasswordPrompt({
     </div>
   );
 }
-
-// ─── Shared Components ────────────────────────────────────────────────────────
 
 function SummaryCard({ label, value, color }: { label: string; value: string; color: "green" | "red" | "blue" }) {
   const colorMap = { green: "text-emerald-600", red: "text-red-500", blue: "text-blue-600" };
